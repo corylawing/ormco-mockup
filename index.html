@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ormco Partnership — Indigo Glass prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  .fd-container{
+    --fd-bg:#f6f7f9; --fd-surface:#ffffff; --fd-border:#e8eaed;
+    --fd-text:#1b2030; --fd-muted:#6b7280; --fd-label:#9ca3af;
+    --fd-indigo:#6366f1; --fd-indigo-600:#4f46e5; --fd-indigo-700:#4338ca;
+    --fd-shadow:0 1px 3px rgba(0,0,0,.05); --fd-shadow-lg:0 16px 40px rgba(27,32,48,.14);
+    --fd-radius:12px; --fd-ease:cubic-bezier(0.16,1,0.3,1);
+    --fd-slate:#0e1322; --fd-track:#eef0f3;
+    background:var(--fd-bg); color:var(--fd-text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh; padding:24px;
+  }
+  .fd-container--dark{
+    --fd-bg:#0a0e18; --fd-surface:#121829; --fd-border:#252d42;
+    --fd-text:#e8eaf0; --fd-muted:#9aa3b4; --fd-label:#717a8c;
+    --fd-shadow:0 1px 3px rgba(0,0,0,.4); --fd-track:#1c2438;
+  }
+  *{box-sizing:border-box}
+  .fd-label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fd-label)}
+
+  .fd-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .fd-title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:10px}
+  .fd-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fd-indigo-600);background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.22);padding:4px 9px;border-radius:999px}
+  .fd-sub{font-size:13px;color:var(--fd-muted);margin:4px 0 0}
+  .fd-actions{display:flex;align-items:center;gap:10px}
+  .fd-asof{font-size:11px;color:var(--fd-muted)}
+  .fd-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--fd-border);background:var(--fd-surface);color:var(--fd-text);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s var(--fd-ease)}
+  .fd-toggle:hover{border-color:var(--fd-indigo);color:var(--fd-indigo-600)}
+
+  .fd-filterbar{margin-bottom:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:30px}
+  .fd-chip{display:inline-flex;align-items:center;gap:8px;color:#fff;border:none;border-radius:999px;padding:7px 8px 7px 13px;font-size:12.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .fd-chip .ck{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+  .fd-chip button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.24);font-size:11px}
+  .fd-chip button:hover{background:rgba(255,255,255,.42)}
+  .fd-hint{font-size:12px;color:var(--fd-muted)}
+
+  .fd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .fd-card{background:var(--fd-surface);border:1px solid var(--fd-border);border-radius:var(--fd-radius);box-shadow:var(--fd-shadow);padding:22px;animation:fd-rise .5s var(--fd-ease) both}
+  .fd-card--wide{grid-column:1 / -1}
+  .fd-cardhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+  @keyframes fd-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .fd-donutwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .fd-donut{position:relative;flex:0 0 auto}
+  .fd-donut svg{display:block;overflow:visible}
+  .fd-seg{cursor:pointer;transition:opacity .2s var(--fd-ease),filter .2s var(--fd-ease);opacity:.92}
+  .fd-seg:hover{opacity:1}
+  .fd-seg.dim{opacity:.2}
+  .fd-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:0 30px}
+  .fd-center .n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--fd-text)}
+  .fd-center .k{margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fd-label);max-width:120px}
+  .fd-legend{display:flex;flex-direction:column;gap:6px;min-width:190px;flex:1}
+  .fd-leg{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s var(--fd-ease)}
+  .fd-leg:hover{background:rgba(99,102,241,.07)}
+  .fd-leg.sel{background:rgba(99,102,241,.12)}
+  .fd-leg.dim{opacity:.4}
+  .fd-dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .fd-leg .lab{font-size:12.5px;font-weight:500;color:var(--fd-text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fd-leg .ct{font-size:12.5px;font-weight:700;color:var(--fd-text)}
+
+  .fd-bars{display:flex;flex-direction:column;gap:6px}
+  .fd-bar{cursor:pointer;padding:7px 8px;margin:0 -8px;border-radius:9px;transition:background .15s var(--fd-ease),opacity .15s}
+  .fd-bar:hover{background:rgba(99,102,241,.06)}
+  .fd-bar.sel{background:rgba(99,102,241,.11)}
+  .fd-bar.dim{opacity:.45}
+  .fd-bar .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .fd-bar .cty{font-size:13px;font-weight:600;color:var(--fd-text)}
+  .fd-bar.sel .cty{color:var(--fd-indigo-600)}
+  .fd-bar .val{font-size:12.5px;font-weight:700;color:var(--fd-muted)}
+  .fd-bar .track{height:9px;background:var(--fd-track);border-radius:999px;overflow:hidden}
+  .fd-bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--fd-indigo),var(--fd-indigo-700));transition:width .55s var(--fd-ease);box-shadow:0 0 12px rgba(99,102,241,.5)}
+  .fd-empty{font-size:13px;color:var(--fd-muted);padding:8px 0}
+
+  .fd-trend{background:radial-gradient(120% 140% at 12% 0%, rgba(99,102,241,.22), transparent 55%), var(--fd-slate);border-color:#1c2236}
+  .fd-trend .fd-label{color:#8b93c0}
+  .fd-chart{position:relative;width:100%}
+  .fd-chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .fd-tip{position:absolute;transform:translate(-50%,-130%);background:#fff;color:#0e1322;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap}
+  .fd-tip.on{opacity:1}
+  .fd-tip .t-k{color:#6b7280;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+
+  @media (max-width:768px){
+    .fd-container{padding:16px}
+    .fd-grid{grid-template-columns:1fr;gap:14px}
+    .fd-card{padding:18px}
+    .fd-donutwrap{flex-direction:column;align-items:stretch}
+    .fd-legend{min-width:0}
+    .fd-header{align-items:flex-start}
+  }
+</style>
+</head>
+<body style="margin:0;background:#eef0f3">
+<div class="fd-container" id="app">
+
+  <div class="fd-header">
+    <div>
+      <h1 class="fd-title">Ormco Partnership <span class="fd-badge">Referrals</span></h1>
+      <p class="fd-sub">Open Leads &amp; Contacts referred via the Ormco partnership</p>
+    </div>
+    <div class="fd-actions">
+      <span class="fd-asof" id="asof"></span>
+      <button class="fd-toggle" id="darkToggle">◐ Dark</button>
+    </div>
+  </div>
+
+  <div class="fd-filterbar" id="filterbar"></div>
+
+  <div class="fd-grid">
+    <section class="fd-card">
+      <div class="fd-cardhead">
+        <span class="fd-label">Referral status</span>
+        <span class="fd-label" id="statusCtx"></span>
+      </div>
+      <div class="fd-donutwrap">
+        <div class="fd-donut">
+          <svg id="donut" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Referral status distribution"></svg>
+          <div class="fd-center"><div class="n" id="donutN">0</div><div class="k" id="donutK">Total</div></div>
+        </div>
+        <div class="fd-legend" id="legend"></div>
+      </div>
+    </section>
+
+    <section class="fd-card">
+      <div class="fd-cardhead">
+        <span class="fd-label">By country</span>
+        <span class="fd-label" id="countryCtx">All statuses</span>
+      </div>
+      <div class="fd-bars" id="bars"></div>
+    </section>
+
+    <section class="fd-card fd-card--wide fd-trend">
+      <div class="fd-cardhead">
+        <span class="fd-label">Referral trend — by month</span>
+        <span class="fd-label" id="trendCtx" style="color:#8b93c0">All statuses · all countries · all time</span>
+      </div>
+      <div class="fd-chart">
+        <svg id="trend" viewBox="0 0 900 240" preserveAspectRatio="none" role="img" aria-label="Referrals over time"></svg>
+        <div class="fd-tip" id="tip"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* status palette + canonical order (LWC-side presentation map) */
+const COLORS = {
+  '💰 Pay Out':'#10b981',
+  '🎯 Sales Opportunity Open':'#6366f1',
+  '🔄 Lead in Progress':'#3b82f6',
+  '🚫 Lead not Qualified':'#f43f5e',
+  '❌ Already a DM Customer':'#ec4899',
+  '❔ Uncategorized':'#94a3b8'
+};
+const ORDER = Object.keys(COLORS);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ===== MOCK CUBE — shaped like Apex DashboardData.cells: {country,status,year,month,count} ===== */
+const COUNTRY_LIST=['United States','United Kingdom','France','Germany','Australia','Canada','Spain','Italy','Netherlands','Brazil'];
+const months=[]; let yy=2025,mm=2;
+for(let i=0;i<16;i++){months.push({y:yy,m:mm+1}); mm++; if(mm>11){mm=0;yy++;}}
+const cells=[];
+COUNTRY_LIST.forEach((c,ci)=>ORDER.forEach((s,si)=>{
+  months.forEach((mo,mi)=>{
+    const v=Math.max(0,Math.round(Math.sin((ci*1.3+si+mi)*0.8)*1.5+1.3)-(si%2));
+    if(v>0) cells.push({country:c,status:s,year:mo.y,month:mo.m,count:v});
+  });
+  const nd=((ci+si)%4===0)?((ci%2)+1):0;            // a few records with no referral date
+  if(nd>0) cells.push({country:c,status:s,year:null,month:null,count:nd});
+}));
+
+/* ===== state: two independent, combinable filters ===== */
+let fStatus=null, fCountry=null;
+const mS=c=>!fStatus||c.status===fStatus;
+const mC=c=>!fCountry||c.country===fCountry;
+
+/* ===== aggregations from the cube (each tile applies the OTHER dimension) ===== */
+function statusAgg(){ const m={}; cells.forEach(c=>{if(mC(c))m[c.status]=(m[c.status]||0)+c.count;}); return ORDER.filter(s=>m[s]>0).map(s=>({label:s,count:m[s]})); }
+function countryAgg(){ const m={}; cells.forEach(c=>{if(mS(c))m[c.country]=(m[c.country]||0)+c.count;}); return Object.keys(m).map(k=>({country:k,count:m[k]})).sort((a,b)=>b.count-a.count); }
+function trendAgg(){ const m={}; cells.forEach(c=>{if(c.year!=null&&mS(c)&&mC(c)){const k=c.year+'-'+String(c.month).padStart(2,'0');(m[k]=m[k]||{y:c.year,mo:c.month,count:0}).count+=c.count;}}); return Object.values(m).sort((a,b)=>a.y!==b.y?a.y-b.y:a.mo-b.mo).map(p=>({label:MONTHS[p.mo-1]+' '+p.y,count:p.count})); }
+
+/* ===== donut ===== */
+const cx=110,cy=110,rO=92,rI=60,GAP=2;
+function polar(r,d){const a=(d-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function seg(a0,a1){const[sx,sy]=polar(rO,a1),[ex,ey]=polar(rO,a0),[ix,iy]=polar(rI,a0),[jx,jy]=polar(rI,a1);const lg=(a1-a0)<=180?0:1;return `M${sx} ${sy} A${rO} ${rO} 0 ${lg} 0 ${ex} ${ey} L${ix} ${iy} A${rI} ${rI} 0 ${lg} 1 ${jx} ${jy} Z`;}
+function renderDonut(){
+  const svg=document.getElementById('donut'); svg.innerHTML='';
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML='<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-opacity="0.55"/></filter>';
+  svg.appendChild(defs);
+  const data=statusAgg(); const tot=data.reduce((a,b)=>a+b.count,0)||1; let ang=0;
+  data.forEach(b=>{
+    const sweep=b.count/tot*360, a0=ang+GAP/2, a1=ang+sweep-GAP/2; ang+=sweep; if(a1<=a0)return;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',seg(a0,a1)); p.setAttribute('fill',COLORS[b.label]);
+    p.setAttribute('class','fd-seg'+(fStatus===b.label?' sel':(fStatus?' dim':'')));
+    if(fStatus===b.label)p.setAttribute('filter','url(#glow)');
+    p.addEventListener('mouseenter',()=>{p.setAttribute('filter','url(#glow)');setCenter(b);});
+    p.addEventListener('mouseleave',()=>{if(fStatus!==b.label)p.removeAttribute('filter');setCenter(null);});
+    p.addEventListener('click',()=>toggleStatus(b.label));
+    svg.appendChild(p);
+  });
+  setCenter(null);
+}
+function setCenter(hover){
+  const n=document.getElementById('donutN'),k=document.getElementById('donutK');
+  const data=statusAgg(); const tot=data.reduce((a,b)=>a+b.count,0);
+  if(hover){n.textContent=hover.count;n.style.color=COLORS[hover.label];k.textContent=hover.label.replace(/^\S+\s/,'');}
+  else if(fStatus){const b=data.find(x=>x.label===fStatus)||{count:0};n.textContent=b.count;n.style.color=COLORS[fStatus];k.textContent=fStatus.replace(/^\S+\s/,'');}
+  else{n.textContent=tot;n.style.color='';k.textContent=fCountry?fCountry:'Total referrals';}
+}
+function renderLegend(){
+  const el=document.getElementById('legend'); el.innerHTML='';
+  statusAgg().forEach(b=>{
+    const row=document.createElement('div');
+    row.className='fd-leg'+(fStatus===b.label?' sel':(fStatus?' dim':''));
+    row.innerHTML=`<span class="fd-dot" style="background:${COLORS[b.label]}"></span><span class="lab">${b.label}</span><span class="ct">${b.count}</span>`;
+    row.addEventListener('click',()=>toggleStatus(b.label));
+    el.appendChild(row);
+  });
+  document.getElementById('statusCtx').textContent=fCountry?fCountry:'';
+}
+
+/* ===== country bars (clickable) ===== */
+function renderBars(){
+  const el=document.getElementById('bars'); el.innerHTML='';
+  const rows=countryAgg();
+  document.getElementById('countryCtx').textContent=fStatus?fStatus:'All statuses';
+  if(!rows.length){el.innerHTML='<div class="fd-empty">No referrals for this filter.</div>';return;}
+  const max=Math.max(...rows.map(r=>r.count));
+  const fillCol=fStatus?COLORS[fStatus]:null;
+  rows.forEach(r=>{
+    const d=document.createElement('div');
+    d.className='fd-bar'+(fCountry===r.country?' sel':(fCountry?' dim':''));
+    d.innerHTML=`<div class="row"><span class="cty">${r.country}</span><span class="val">${r.count}</span></div><div class="track"><div class="fill" style="width:0%"></div></div>`;
+    d.addEventListener('click',()=>toggleCountry(r.country));
+    el.appendChild(d);
+    requestAnimationFrame(()=>{const f=d.querySelector('.fill');f.style.width=(r.count/max*100)+'%';if(fillCol)f.style.background=`linear-gradient(90deg,${fillCol},${fillCol}aa)`;});
+  });
+}
+
+/* ===== trend ===== */
+function renderTrend(){
+  const svg=document.getElementById('trend'); svg.innerHTML='';
+  const W=900,H=240,padL=8,padR=8,padT=18,padB=26;
+  const data=trendAgg(); const pts=data.map(p=>p.count); const n=pts.length||1; const max=Math.max(1,...pts);
+  const x=i=>padL+(W-padL-padR)*(n<=1?0.5:i/(n-1));
+  const yv=v=>padT+(H-padT-padB)*(1-v/max);
+  const color=fStatus?COLORS[fStatus]:'#818cf8';
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML=`<linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".34"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient><filter id="lglow" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="${color}" flood-opacity="0.9"/></filter>`;
+  svg.appendChild(defs);
+  for(let g=0;g<=3;g++){const gy=padT+(H-padT-padB)*g/3;const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',padL);l.setAttribute('x2',W-padR);l.setAttribute('y1',gy);l.setAttribute('y2',gy);l.setAttribute('stroke','rgba(255,255,255,.07)');svg.appendChild(l);}
+  if(!data.length){document.getElementById('trendCtx').textContent=ctxText();return;}
+  const line=pts.map((v,i)=>`${i?'L':'M'}${x(i)} ${yv(v)}`).join(' ');
+  const ap=document.createElementNS('http://www.w3.org/2000/svg','path');ap.setAttribute('d',`${line} L${x(n-1)} ${H-padB} L${x(0)} ${H-padB} Z`);ap.setAttribute('fill','url(#ar)');svg.appendChild(ap);
+  const lp=document.createElementNS('http://www.w3.org/2000/svg','path');lp.setAttribute('d',line);lp.setAttribute('fill','none');lp.setAttribute('stroke',color);lp.setAttribute('stroke-width','2.5');lp.setAttribute('stroke-linecap','round');lp.setAttribute('stroke-linejoin','round');lp.setAttribute('filter','url(#lglow)');svg.appendChild(lp);
+  const tip=document.getElementById('tip');
+  pts.forEach((v,i)=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x(i));c.setAttribute('cy',yv(v));c.setAttribute('r','3.5');c.setAttribute('fill','#0e1322');c.setAttribute('stroke',color);c.setAttribute('stroke-width','2');
+    const hit=document.createElementNS('http://www.w3.org/2000/svg','rect');hit.setAttribute('x',x(i)-14);hit.setAttribute('y',0);hit.setAttribute('width',28);hit.setAttribute('height',H);hit.setAttribute('fill','transparent');hit.style.cursor='pointer';
+    hit.addEventListener('mouseenter',()=>{c.setAttribute('r','5');const wr=svg.getBoundingClientRect();tip.style.left=(x(i)/W*wr.width)+'px';tip.style.top=(yv(v)/H*wr.height)+'px';tip.innerHTML=`<span class="t-k">${data[i].label}</span><br>${v} referral${v===1?'':'s'}`;tip.classList.add('on');});
+    hit.addEventListener('mouseleave',()=>{c.setAttribute('r','3.5');tip.classList.remove('on');});
+    svg.appendChild(c);svg.appendChild(hit);
+    if(i%2===0||n<=8){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x(i));t.setAttribute('y',H-8);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','10');t.setAttribute('fill','rgba(255,255,255,.4)');t.textContent=data[i].label.split(' ')[0];svg.appendChild(t);}
+  });
+  document.getElementById('trendCtx').textContent=ctxText();
+}
+function ctxText(){return (fStatus?fStatus:'All statuses')+' · '+(fCountry?fCountry:'all countries')+' · all time';}
+
+/* ===== filters ===== */
+function toggleStatus(l){fStatus=(fStatus===l?null:l);renderAll();}
+function toggleCountry(c){fCountry=(fCountry===c?null:c);renderAll();}
+function renderFilterbar(){
+  const bar=document.getElementById('filterbar'); bar.innerHTML='';
+  if(!fStatus&&!fCountry){bar.innerHTML='<span class="fd-hint">Tip: click a status segment or a country to filter the whole dashboard. They combine.</span>';return;}
+  if(fStatus){const ch=document.createElement('span');ch.className='fd-chip';ch.style.background=COLORS[fStatus];ch.innerHTML=`<span class="ck">Status</span> ${fStatus} <button title="Clear">✕</button>`;ch.querySelector('button').onclick=()=>{fStatus=null;renderAll();};bar.appendChild(ch);}
+  if(fCountry){const ch=document.createElement('span');ch.className='fd-chip';ch.style.background='var(--fd-indigo)';ch.innerHTML=`<span class="ck">Country</span> ${fCountry} <button title="Clear">✕</button>`;ch.querySelector('button').onclick=()=>{fCountry=null;renderAll();};bar.appendChild(ch);}
+}
+function renderAll(){renderDonut();renderLegend();renderBars();renderTrend();renderFilterbar();}
+
+document.getElementById('asof').textContent='As of '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+document.getElementById('darkToggle').addEventListener('click',function(){const a=document.getElementById('app');a.classList.toggle('fd-container--dark');this.textContent=a.classList.contains('fd-container--dark')?'◑ Light':'◐ Dark';renderTrend();});
+renderAll();
+</script>
+</body>
+</html>
